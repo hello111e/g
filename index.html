@@ -1,149 +1,23 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Mech Brawl 3D — Three.js</title>
-  <style>
-    html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui}
-    #ui{position:fixed;left:12px;top:12px;z-index:10}
-    .btn{background:#111;border:1px solid #333;padding:8px 12px;color:#eee;border-radius:6px;cursor:pointer;margin-right:8px}
-  </style>
-</head>
-<body>
-<div id="ui">
-  <button class="btn" id="restart">Restart</button>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160/examples/jsm/controls/OrbitControls.js"></script>
-<script>
-// ---------- 3D MECH FIGHT ANIMATION (Three.js) ----------
-let scene, cam, renderer, clock;
-let mechA, mechB;
-let bullets = [];
+# Run this command to install the module:
+npm install proxifly// Import and initialize the Proxifly module:
+const proxifly = new (require('proxifly'))({
+  // Not required, but having one removes limits (get your key at https://proxifly.dev).
+  apiKey: 'api_test_key'
+});// Fetch proxies with your desired options:
+var options = {
+  protocol: 'http', // http | socks4 | socks5
+  anonymity: 'elite', // transparent | anonymous | elite
+  country: 'US', // https://www.nationsonline.org/oneworld/country_code_list.htm
+  https: true, // true | false
+  speed: 10000, // 0 - 60000
+  format: 'json', // json | text
+  quantity: 1, // 1 - 20
+};
 
-init();
-animate();
-
-function init(){
-  scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x05060a);
-
-  cam = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 2000);
-  cam.position.set(0, 50, 180);
-
-  renderer = new THREE.WebGLRenderer({antialias:true});
-  renderer.setSize(innerWidth, innerHeight);
-  document.body.appendChild(renderer.domElement);
-
-  clock = new THREE.Clock();
-
-  // light
-  const hemi = new THREE.HemisphereLight(0x88aaff, 0x111122, 1.2);
-  scene.add(hemi);
-  const dir = new THREE.DirectionalLight(0xffffff, 0.7);
-  dir.position.set(100,120,80);
-  scene.add(dir);
-
-  // ground
-  const groundGeo = new THREE.PlaneGeometry(2000,2000);
-  const groundMat = new THREE.MeshStandardMaterial({color:0x080c11, roughness:0.9});
-  const ground = new THREE.Mesh(groundGeo, groundMat);
-  ground.rotation.x = -Math.PI/2;
-  scene.add(ground);
-
-  // mechs
-  mechA = makeMech(0x22aaff);
-  mechA.position.set(-60, 0, 0);
-  scene.add(mechA);
-
-  mechB = makeMech(0xff8844);
-  mechB.position.set(60, 0, 0);
-  mechB.rotation.y = Math.PI;
-  scene.add(mechB);
-
-  // controls
-  new THREE.OrbitControls(cam, renderer.domElement);
-
-  addEventListener('resize', ()=>{
-    cam.aspect = innerWidth/innerHeight;
-    cam.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight);
-  });
-
-  document.getElementById('restart').onclick = reset;
-}
-
-function makeMech(color){
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(
-    new THREE.BoxGeometry(30,40,20),
-    new THREE.MeshStandardMaterial({color})
-  );
-  body.position.y = 40;
-  g.add(body);
-
-  // head
-  const head = new THREE.Mesh(
-    new THREE.BoxGeometry(18,14,16),
-    new THREE.MeshStandardMaterial({color:color*0.7})
-  );
-  head.position.y = 64;
-  g.add(head);
-
-  // arms
-  const armGeo = new THREE.BoxGeometry(8,28,8);
-  const armMat = new THREE.MeshStandardMaterial({color:color*0.9});
-  const armL = new THREE.Mesh(armGeo, armMat);
-  armL.position.set(-20,42,0);
-  g.add(armL);
-  const armR = new THREE.Mesh(armGeo, armMat);
-  armR.position.set(20,42,0);
-  g.add(armR);
-
-  return g;
-}
-
-function reset(){ bullets.forEach(b=>scene.remove(b.mesh)); bullets=[]; }
-
-function spawnBullet(from, to){
-  const geo = new THREE.SphereGeometry(1.8, 12,12);
-  const mat = new THREE.MeshBasicMaterial({color:0xffff88});
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.copy(from);
-  scene.add(mesh);
-
-  const dir = new THREE.Vector3().subVectors(to, from).normalize();
-  bullets.push({mesh, dir, life:3});
-}
-
-function animate(){
-  requestAnimationFrame(animate);
-  const dt = clock.getDelta();
-
-  // simple bobbing animation
-  mechA.position.y = Math.sin(performance.now()*0.002)*2;
-  mechB.position.y = Math.sin(performance.now()*0.002 + Math.PI)*2;
-
-  // auto fire
-  if(Math.random()<0.02){
-    spawnBullet(mechA.position.clone().add(new THREE.Vector3(20,42,0)), mechB.position);
-  }
-  if(Math.random()<0.02){
-    spawnBullet(mechB.position.clone().add(new THREE.Vector3(-20,42,0)), mechA.position);
-  }
-
-  // bullet update
-  for(let i=bullets.length-1;i>=0;i--){
-    const b=bullets[i];
-    b.mesh.position.addScaledVector(b.dir, dt*90);
-    b.life -= dt;
-    if(b.life<=0){ scene.remove(b.mesh); bullets.splice(i,1); }
-  }
-
-  renderer.render(scene, cam);
-}
-</script>
-</body>
-</html>
-
+proxifly.getProxy(options)
+.then(proxy => {
+  console.log('Proxies:', proxy);
+})
+.catch(e => {
+  console.error(e);
+})
